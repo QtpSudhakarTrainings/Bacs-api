@@ -1,0 +1,48 @@
+name: API Tests
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  test:
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    env:
+      API_BASE_URL: ${{ vars.API_BASE_URL || 'http://localhost:5002' }}   # Actions variable
+      API_USERNAME: ${{ secrets.API_USERNAME }}                          # Actions secrets
+      API_PASSWORD: ${{ secrets.API_PASSWORD }}
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: lts/*
+
+    # Start the API under test: EmployeeRestSample on port 5002 (Basic auth)
+    - name: Get EmployeeRestSample
+      uses: actions/checkout@v4
+      with:
+        repository: QtpSudhakarTrainings/EmployeeRestSample
+        path: server
+    - name: Start the API server
+      working-directory: server
+      run: |
+        npm ci || npm install
+        nohup npm start > ../server.log 2>&1 &
+        npx --yes wait-on -t 60000 tcp:127.0.0.1:5002
+
+    - name: Install dependencies
+      run: npm ci
+    - name: Run API tests
+      run: npm run test:basic
+    - name: Server log
+      if: ${{ !cancelled() }}
+      run: cat server.log
+    - uses: actions/upload-artifact@v4
+      if: ${{ !cancelled() }}
+      with:
+        name: playwright-report
+        path: playwright-report/
+        retention-days: 30
