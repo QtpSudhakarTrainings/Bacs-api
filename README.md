@@ -57,3 +57,21 @@ With all four servers running, `npm test` runs every test.
 | `test-data/` | Member JSON and a file to upload |
 
 Notes about the server: it has no PATCH (returns 404), and `GET /api/members/:id` returns an array with one member.
+
+## CI (GitHub Actions)
+
+`.github/workflows/api-tests.yml` starts EmployeeRestSample on the runner and runs `npm run test:basic` on every push, pull request, or by hand (Actions > API Tests > Run workflow).
+It reads these settings (all optional, defaults shown):
+
+| Name | Kind | Default |
+|------|------|---------|
+| `API_BASE_URL` | variable | `http://localhost:5002` |
+| `API_USERNAME` | secret | `admin` |
+| `API_PASSWORD` | secret | `admin` |
+
+```bash
+gh variable set API_BASE_URL --body "http://localhost:5002" -R QtpSudhakarTrainings/bacs-api
+gh secret set API_USERNAME --body "admin" -R QtpSudhakarTrainings/bacs-api
+gh secret set API_PASSWORD -R QtpSudhakarTrainings/bacs-api      # prompts for the value
+gh workflow run "API Tests" -R QtpSudhakarTrainings/bacs-api
+```
