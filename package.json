@@ -1,0 +1,15 @@
+{
+  "name": "bacs-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "playwright test",
+    "test:basic": "playwright test --grep-invert \"api key|bearer|oauth2\""
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "^24.0.0",
+    "typescript": "^7.0.2"
+  }
+}

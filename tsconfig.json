@@ -1,0 +1,1 @@
+{ "compilerOptions": { "target": "ES2022", "module": "nodenext", "types": ["node"], "strict": true, "esModuleInterop": true, "resolveJsonModule": true, "skipLibCheck": true, "noEmit": true } }
